@@ -5,7 +5,6 @@ from syned.syned_object import SynedObject
 from syned.beamline.optical_elements.absorbers.filter_with_density import FilterWithDensity
 from syned.beamline.optical_elements.absorbers.filter_block import FilterBlock
 
-from collections import OrderedDict
 
 class FilterBox(SynedObject):
     """A box of attenuator blocks (or axes): an ordered list of FilterBlock objects.
@@ -32,19 +31,6 @@ class FilterBox(SynedObject):
             ] )
 
 
-    # overwrites the SynedObject method for dealing with list
-    def to_dictionary(self):
-        """Return an ordered dictionary representation of this box.
-
-        Returns
-        -------
-        dict
-            Keys: CLASS_NAME, filter_blocks_list (list of block dictionaries).
-        """
-        dict_to_save = OrderedDict()
-        dict_to_save.update({"CLASS_NAME":self.__class__.__name__})
-        dict_to_save["filter_blocks_list"] = [el.to_dictionary() for el in self._filter_blocks_list]
-        return dict_to_save
 
     def get_n(self):
         """Return the number of blocks (axes) in this box.

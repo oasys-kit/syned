@@ -16,6 +16,7 @@ SYNchrotron Elements Dictionary. Containers for synchrotron beamline components.
 
    installation
    api
+   json_format
    examples
 
 Indices and tables

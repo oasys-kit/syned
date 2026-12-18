@@ -6,6 +6,14 @@ import warnings
 
 import json_tricks # to save numpy arrays
 
+# version of the json format written by to_json() (key "SYNED_JSON_VERSION" of the top-level object).
+#   0: (no key) CLASS_NAME + keys
+#   1: added CLASS_MODULE (optional) in every object and SYNED_JSON_VERSION in the top-level object.
+SYNED_JSON_VERSION = 1
+
+# keys of the json objects that are not object keys (not in keys())
+JSON_RESERVED_KEYS = ("CLASS_NAME", "CLASS_MODULE", "SYNED_JSON_VERSION")
+
 
 def _encode_value(value):
     """
@@ -110,6 +118,8 @@ class SynedObject(object):
         """
         dict_to_save = OrderedDict()
         dict_to_save.update({"CLASS_NAME":self.__class__.__name__})
+        if self.__class__.__module__ != "__main__":
+            dict_to_save["CLASS_MODULE"] = self.__class__.__module__
 
         if self.keys() is not None:
             for key in self.keys():
@@ -168,7 +178,12 @@ class SynedObject(object):
 
         """
         dict1 = OrderedDict()
-        dict1.update(self.to_dictionary())
+        dictionary = self.to_dictionary()
+        # CLASS_NAME, CLASS_MODULE, SYNED_JSON_VERSION, then the keys
+        for key in ("CLASS_NAME", "CLASS_MODULE"):
+            if key in dictionary: dict1[key] = dictionary[key]
+        dict1["SYNED_JSON_VERSION"] = SYNED_JSON_VERSION
+        dict1.update(dictionary)
 
         jsn1 = json_tricks.dumps(dict1, indent=4, separators=(',', ': '))
         if file_name != None:
@@ -177,6 +192,43 @@ class SynedObject(object):
             f.close()
             print("File written to disk: %s"%(file_name))
         return jsn1
+
+    @classmethod
+    def from_json_dictionary(cls, dictionary, decode):
+        """
+        Creates an instance from a dictionary read from a json file (the inverse of to_dictionary()).
+
+        The default implementation creates the object with the default constructor, cls(), and sets the values
+        of the keys found in the dictionary. Keys in the dictionary that are not in keys() are reported with a
+        warning and ignored.
+
+        Subclasses that cannot be created this way (e.g. objects whose constructor computes internal data, or
+        that store additional information in the json file) can override this method.
+
+        Parameters
+        ----------
+        dictionary : dict
+            The json dictionary of this object (with "CLASS_NAME" and possibly "CLASS_MODULE").
+        decode : callable
+            decode(value) converts a json value into python: nested object dictionaries are converted into
+            objects, lists and dictionaries are converted recursively.
+
+        Returns
+        -------
+        instance of cls
+
+        """
+        obj = cls()
+        keys = list(obj.keys()) if obj.keys() is not None else []
+        for key in keys:
+            if key in dictionary:
+                obj.set_value_from_key_name(key, decode(dictionary[key]))
+
+        unknown = [key for key in dictionary if key not in keys and key not in JSON_RESERVED_KEYS]
+        if unknown:
+            warnings.warn("json: keys %s are not defined in class %s and were ignored." % (unknown, cls.__name__),
+                          stacklevel=2)
+        return obj
 
     def to_hex_tring(self):
         return pickle.dumps(self).hex()

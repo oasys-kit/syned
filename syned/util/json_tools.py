@@ -11,11 +11,12 @@ generated automatically with :func:`get_exec_commands_for_package`.
 """
 
 import json_tricks  # to save numpy arrays
-import pkgutil, importlib, inspect
+import pkgutil, importlib, inspect, sys, warnings
 
 from urllib.request import urlopen
 
 import syned
+from syned.syned_object import SynedObject, SYNED_JSON_VERSION
 
 
 def get_exec_commands_for_package(package):
@@ -185,6 +186,36 @@ def _decode_value(value, verbose, _ns):
         return value
 
 
+def _resolve_class(jsn, _ns):
+    """
+    Find the class of a json object.
+
+    1. "CLASS_MODULE" (if present): the class is taken from that module, but only if the module belongs to a
+       package that is already imported (e.g. syned, or shadow4 after "import shadow4"): a json file cannot
+       trigger the import of a new package.
+    2. "CLASS_NAME" in the namespace built from exec_commands / extra_packages / syned (files without
+       CLASS_MODULE, i.e. written by previous versions, or classes of packages not imported).
+    """
+    class_name = jsn["CLASS_NAME"]
+    module_name = jsn.get("CLASS_MODULE", None)
+
+    if isinstance(module_name, str) and module_name.split(".")[0] in sys.modules:
+        try:
+            cls = getattr(importlib.import_module(module_name), class_name)
+            if inspect.isclass(cls) and issubclass(cls, SynedObject):
+                return cls
+        except Exception:
+            pass
+
+    cls = _ns.get(class_name, None)
+    if cls is None:
+        raise RuntimeError(
+            "Error evaluating: " + class_name + "()" +
+            ("" if module_name is None else " (module %s)" % module_name) +
+            " ** import its package before loading, or use the extra_packages or exec_command keywords **")
+    return cls
+
+
 def load_from_json_dictionary_recurrent(jsn, verbose=False, exec_commands=None, _ns=None):
     """
     Convert a dictionary (obtained from a JSON file) into a syned object.
@@ -193,6 +224,9 @@ def load_from_json_dictionary_recurrent(jsn, verbose=False, exec_commands=None, 
     tree.  The ``_ns`` namespace dict is created once at the top level (where
     ``exec_commands`` are executed) and passed down unchanged so that all
     class names are resolved in the same scope.
+
+    The class is found with "CLASS_MODULE" (if its package is imported) or "CLASS_NAME" (see _resolve_class),
+    and the object is created by the class method from_json_dictionary() (see SynedObject).
 
     Parameters
     ----------
@@ -220,29 +254,21 @@ def load_from_json_dictionary_recurrent(jsn, verbose=False, exec_commands=None, 
             if verbose: print(">>>>", exec_commands)
             exec(exec_commands, _ns)
 
+        version = jsn.get("SYNED_JSON_VERSION", 0)
+        if isinstance(version, (int, float)) and version > SYNED_JSON_VERSION:
+            warnings.warn("json file written with format version %s, newer than the version of this syned (%d): "
+                          "some information may be lost." % (version, SYNED_JSON_VERSION))
+
     if "CLASS_NAME" not in jsn.keys():
         return None
 
-    class_name = jsn["CLASS_NAME"]
-    if verbose: print("FOUND CLASS NAME: ", class_name)
-    cls = _ns.get(class_name, None)
-    if cls is None:
-        raise RuntimeError(
-            "Error evaluating: " + class_name +
-            "() ** you could use the exec_command keyword to import it at run time **")
+    cls = _resolve_class(jsn, _ns)
+    if verbose: print("FOUND CLASS: ", cls)
+
     try:
-        obj = cls()
+        return cls.from_json_dictionary(jsn, lambda value: _decode_value(value, verbose, _ns))
     except Exception as e:
-        raise RuntimeError("Error creating %s() with default arguments: %s" % (class_name, e))
-
-    if obj.keys() is not None:
-        for key in obj.keys():
-            if key in jsn:
-                if verbose: print(">>>>processing", key, type(jsn[key]))
-                obj.set_value_from_key_name(key, _decode_value(jsn[key], verbose, _ns))
-
-    return obj
-
+        raise RuntimeError("Error creating %s from json: %s" % (jsn["CLASS_NAME"], e)) from e
 
 '''if __name__ == "__main__":
 

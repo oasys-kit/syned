@@ -12,7 +12,6 @@ Additional classes help to define flags:
 """
 import numpy
 from syned.syned_object import SynedObject
-from collections import OrderedDict
 
 class Convexity:
     NONE = -1
@@ -2342,22 +2341,6 @@ class MultiplePatch(BoundaryShape):
             ])
 
 
-    # overwrites the SynedObject method for dealing with list
-    def to_dictionary(self):
-        """
-        Gets the dictionary with the multiple patch parameters.
-
-        Returns
-        -------
-        dict
-
-        """
-        dict_to_save = OrderedDict()
-        dict_to_save.update({"CLASS_NAME":self.__class__.__name__})
-
-        dict_to_save["patch_list"] = [el.to_dictionary() for el in self._patch_list]
-
-        return dict_to_save
 
 
     def reset(self):

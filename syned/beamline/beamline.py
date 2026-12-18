@@ -7,7 +7,6 @@ from syned.storage_ring.light_source import LightSource
 from syned.storage_ring.empty_light_source import EmptyLightSource
 from syned.beamline.beamline_element import BeamlineElement
 
-from collections import OrderedDict
 
 class Beamline(SynedObject):
     """
@@ -34,24 +33,6 @@ class Beamline(SynedObject):
             ] )
 
 
-    # overwrites the SynedObject method for dealing with list
-    def to_dictionary(self):
-        """
-        Returns a dictionary with the object fields.
-
-        Returns
-        -------
-        dict
-            A dictionary with the data.
-
-        """
-        dict_to_save = OrderedDict()
-        dict_to_save.update({"CLASS_NAME":self.__class__.__name__})
-
-        dict_to_save["light_source"] = self._light_source.to_dictionary()
-        dict_to_save["beamline_elements_list"] = [el.to_dictionary() for el in self._beamline_elements_list]
-
-        return dict_to_save
 
 
 

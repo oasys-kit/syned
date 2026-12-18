@@ -2,7 +2,6 @@
 # FilterBlock contains a list of Filters
 #
 from syned.syned_object import SynedObject
-from collections import OrderedDict
 
 class FilterBlock(SynedObject):
     """A single attenuator block (axis): an ordered list of Filter (or FilterWithDensity) foils.
@@ -32,20 +31,6 @@ class FilterBlock(SynedObject):
             ] )
 
 
-    # # overwrites the SynedObject method for dealing with list
-    def to_dictionary(self):
-        """Return an ordered dictionary representation of this block.
-
-        Returns
-        -------
-        dict
-            Keys: CLASS_NAME, filters_list (list of filter dictionaries), selection.
-        """
-        dict_to_save = OrderedDict()
-        dict_to_save.update({"CLASS_NAME":self.__class__.__name__})
-        dict_to_save["filters_list"] = [el.to_dictionary() for el in self._filters_list]
-        dict_to_save["selection"] = self._selection
-        return dict_to_save
 
     def get_n(self):
         """Return the number of foils in this block.

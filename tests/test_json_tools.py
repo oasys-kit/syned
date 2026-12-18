@@ -45,9 +45,10 @@ def test_dictionary_without_class_name_returns_none():
     assert load_from_json_dictionary_recurrent({"a": 1}) is None
 
 
-def test_unknown_keys_are_ignored():
-    # current behaviour: keys not declared by the class are silently ignored
-    obj = load_from_json_text('{"CLASS_NAME": "Rectangle", "x_left": -5.0, "not_a_key": 1}')
+def test_unknown_keys_are_ignored_with_warning():
+    # keys not declared by the class are ignored, with a warning
+    with pytest.warns(UserWarning, match="not_a_key"):
+        obj = load_from_json_text('{"CLASS_NAME": "Rectangle", "x_left": -5.0, "not_a_key": 1}')
     assert obj.get_boundaries()[0] == -5.0
     assert not hasattr(obj, "_not_a_key")
 
@@ -66,7 +67,9 @@ class ExternalShape(SynedObject):
 
 
 def test_exec_commands_for_external_class():
-    text = ExternalShape(3.5).to_json()
+    # file without CLASS_MODULE (as written by previous versions): the class must be given with exec_commands
+    text = ExternalShape(3.5).to_json().replace('"CLASS_MODULE": "%s",' % __name__, "")
+    assert "CLASS_MODULE" not in text
     with pytest.raises(RuntimeError):
         load_from_json_text(text)
     obj = load_from_json_text(text, exec_commands="from %s import ExternalShape" % __name__)

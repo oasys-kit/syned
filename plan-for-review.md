@@ -31,9 +31,30 @@
       shadow4 master smoke test OK (base S4Mirror/S4Crystal/S4Grating/S4Multilayer info() works, trace + json reload OK).
       (shadow4 branch `syned-ai` is obsolete: not adapted.)
 
-## 3. json format and extension hooks (for shadow4/wofry/AI)
-- [ ] Optional `CLASS_MODULE`, `SYNED_JSON_VERSION`, registry instead of eval, `register_json_extension`.
-- [ ] Keep unknown keys; document the format in `docs/`.
+## 3. json format and extension hooks -- DONE: 255 passed
+- [x] Format version 1: `CLASS_MODULE` in every object, `SYNED_JSON_VERSION: 1` in the top-level object
+      (old syned ignores both: files stay readable).
+- [x] Class lookup: CLASS_MODULE if its package is already imported (no import triggered by a file), else
+      CLASS_NAME (syned + extra_packages/exec_commands). Solves name collisions; shadow4 files load without
+      extra_packages.
+- [x] Hook: classmethod `SynedObject.from_json_dictionary(dictionary, decode)`; default = cls() + keys.
+- [x] Unknown keys: ignored with a warning (were silent). Newer file version: warning.
+- [x] Removed 4 redundant to_dictionary overrides (Beamline, FilterBox, FilterBlock, MultiplePatch): identical output.
+- [x] `docs/json_format.rst` (linked from index): structure, reading rules, compatibility, how to extend.
+- Findings for shadow4 (master): see section 5.
 
 ## 4. OASYS2-SYNED: "Load SYNED beamline from JSON file..." (unchanged from v1, section D)
 
+## 5. Future: shadow4 (master) items found while testing syned (not done)
+- [ ] SourceGeometrical declares keys "f_color " and "f_foher " with a trailing space: never saved to json
+      (syned now warns "missing attribute"). Fix the key names (keep reading the old ones).
+- [ ] Reloaded S4SphereMirror has the right radius but traces differently (1900/2000 good rays vs 2000/2000):
+      cls() + keys does not rebuild the internal (curved) surface. Override `from_json_dictionary` in shadow4
+      elements (mirrors, gratings, crystals, multilayers, lenses...) to call the constructor with the json values.
+- [ ] Add a shadow4 test: for each element, build -> json -> reload -> trace, compare beams (not only json text).
+- [ ] Behaviour change from syned step 2: base S4Mirror/S4Crystal/S4Grating/S4Multilayer created with
+      surface_shape=None now get an empty SurfaceShape() (was None). info() now works; json of a default
+      base element has {"CLASS_NAME": "SurfaceShape", ...} instead of null. Check nothing tests `is None`.
+- [ ] shadow4 json files now carry CLASS_MODULE / SYNED_JSON_VERSION: reload without extra_packages
+      when shadow4 is imported (verified on an S4Beamline).
+- Note: shadow4 branch `syned-ai` is obsolete; start from master.
