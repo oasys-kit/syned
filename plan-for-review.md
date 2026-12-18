@@ -43,7 +43,36 @@
 - [x] `docs/json_format.rst` (linked from index): structure, reading rules, compatibility, how to extend.
 - Findings for shadow4 (master): see section 5.
 
-## 4. OASYS2-SYNED: "Load SYNED beamline from JSON file..." (unchanged from v1, section D)
+## 4. OASYS2-SYNED: "Load SYNED beamline from JSON file..." -- DONE (branch syned-ai, not committed): 47 passed
+- [x] Menu "Syned" (entry point `oasys2.menus`): "Load SYNED beamline from JSON file..." and "...from JSON URL...".
+      Accepts a Beamline, LightSource or BeamlineElement; new widgets go in a row below the existing ones.
+- [x] Populate code lives in the widgets: `populate_from_syned()` in the base widgets (widgets/gui) fills name,
+      coordinates, boundary, surface (optical elements) or electron beam (light sources), then the widget's own
+      `populate_specific_from_syned()` (light sources: `populate_magnetic_structure()`). Each widget declares
+      `syned_classes()`. Both raise NotImplementedError in the base widgets.
+- [x] Discovery: each add-on lists its widget folders in `config_from_json` (package `__init__.py`, found via the
+      existing `oasys2.addons` entry points); only those modules are imported (0.4 s). Import errors and widgets
+      without `syned_classes()` are reported. `util/json_to_canvas.py` is generic (discovery, build, links, report).
+- [x] After populating, each widget rebuilds its SYNED object, compared with the file: differences reported.
+- [x] Mapped: BM/Undulator/Wiggler sources (+ electron beam), Mirror, Crystal, Grating/VLS/Lamellar/Blaze, Filter,
+      Slit, BeamStopper, Screen, IdealLens; all surface shapes of the widget; Rectangle/Ellipse/Circle boundaries.
+- [x] Report (dialog with details): unsupported elements (skipped, chain re-linked), values a widget cannot
+      represent, subclasses shown with a parent widget, and each widget's own `check_data()` failures.
+- [x] Loaded element widgets get "Automatic Execution" on: one Send Data on the source runs the whole chain
+      (checked on a real canvas: the last widget receives the source + all previous elements).
+- [x] Electron beam written exactly in the representation chosen (moments if x-x' correlation, Twiss if dispersion,
+      sizes otherwise, zero emittance); the widget itself rounds (sizes to 1e-10).
+- [x] Tests `tests/` (pytest, offscreen): json -> widget -> syned equals the original for every element, surface and
+      source; fake-canvas build; syned tests/data files; menu discovery. Checked once on a real offscreen OASYS canvas
+      (nodes, links, data received by the next widget).
+- [x] Fixed existing widget bugs: OWGrating Lamellar (TypeError: ruling_coeff_quartic), Lamellar/Blaze fields were
+      str and not saved; coating_flag/grating_kind/ruling_type (OWGrating) and coating_flag (OWMirror) now Settings.
+- Not done / open:
+  - Reverse action "Save canvas as SYNED JSON".
+  - Not represented by widgets: Lens, CRL, Multilayer, Interface, ...; Conic/NumericalMesh surfaces; MultiplePatch
+    and Double* boundaries; Ellipsoid p_focus, Paraboloid pole_to_focus/at_infinity; angle_radial_out.
+  - syned: GratingLamellar has no ruling_coeff_quartic (GratingVLS and GratingBlaze have it).
+  - OWOpticalElementWithBoundaryShape "Circle" builds an Ellipse whose full axes equal the "radius" (a diameter).
 
 ## 5. Future: shadow4 (master) items found while testing syned (not done)
 - [ ] SourceGeometrical declares keys "f_color " and "f_foher " with a trailing space: never saved to json
