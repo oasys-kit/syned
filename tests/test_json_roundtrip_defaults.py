@@ -43,7 +43,14 @@ def _shared_default_attributes(cls):
     """Names of attributes that are the very same SynedObject in two default instances."""
     from syned.syned_object import SynedObject
     a, b = cls(), cls()
-    return [k for k, v in vars(a).items() if isinstance(v, (SynedObject, list)) and v is vars(b).get(k)]
+    shared = []
+    for k, v in vars(a).items():
+        w = vars(b).get(k)
+        if isinstance(v, (SynedObject, list)) and v is w:
+            shared.append(k)
+        elif isinstance(v, list) and isinstance(w, list):  # e.g. surface_shapes: [SurfaceShape()]
+            shared += ["%s[%d]" % (k, i) for i, (x, y) in enumerate(zip(v, w)) if isinstance(x, SynedObject) and x is y]
+    return shared
 
 
 # Known classes with mutable default arguments (to be fixed in step 2).

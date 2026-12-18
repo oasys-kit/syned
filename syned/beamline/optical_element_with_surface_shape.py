@@ -72,15 +72,15 @@ class OpticalElementsWithSurfaceShape(OpticalElementsWithMultipleShapes):
     ----------
     name : str
         The optical elemnt name.
-    surface_shape : instances of SurfaceShape
-        The surface shape.
+    surface_shape : instances of SurfaceShape, optional
+        The surface shape. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
         The element shape. The default=None means no shape associated to the optical element.
     """
     def __init__(self, name="Undefined", surface_shape=None, boundary_shape=None):
         super(OpticalElementsWithSurfaceShape, self).__init__(name=name,
                                                               boundary_shape=boundary_shape,
-                                                              surface_shapes=[surface_shape])
+                                                              surface_shapes=[SurfaceShape() if surface_shape is None else surface_shape])
 
     # these definitions are necessary to define self._surface_shape which is needed to
     # build the object instance from json files.

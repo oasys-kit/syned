@@ -4,7 +4,7 @@ from syned.beamline.optical_element_with_surface_shape import OpticalElementsWit
 class Interface(OpticalElementsWithSurfaceShape):
     def __init__(self,
                  name="Undefined",
-                 surface_shape=SurfaceShape(),
+                 surface_shape=None,
                  boundary_shape=None,
                  material_object=None,
                  material_image=None,):
@@ -16,7 +16,7 @@ class Interface(OpticalElementsWithSurfaceShape):
         name : str, optional
             The name of the optical element.
         surface_shape : instance of SurfaceShape, optional
-            The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
+            The geometry of the optical element surface. if None, it is initialized to SurfaceShape().
         boundary_shape : instance of BoundaryShape, optional
             The geometry of the slit aperture. if None, it is initialized to BoundaryShape().
         material_object : str, optional

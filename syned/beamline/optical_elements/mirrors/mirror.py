@@ -10,7 +10,7 @@ class Mirror(OpticalElementsWithSurfaceShape):
     name : str
         The name of the optical element.
     surface_shape : instance of SurfaceShape, optional
-        The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
+        The geometry of the optical element surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
         The geometry of the slit aperture. if None, it is initialized to BoundaryShape().
     coating : str, optional
@@ -20,7 +20,7 @@ class Mirror(OpticalElementsWithSurfaceShape):
     """
     def __init__(self,
                  name="Undefined",
-                 surface_shape=SurfaceShape(),
+                 surface_shape=None,
                  boundary_shape=None,
                  coating=None,
                  coating_thickness=None):

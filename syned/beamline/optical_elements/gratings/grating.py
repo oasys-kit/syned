@@ -10,7 +10,7 @@ class Grating(OpticalElementsWithSurfaceShape):
     name : str, optional
         The name of the optical element.
     surface_shape : instance of SurfaceShape, optional
-        The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
+        The geometry of the optical element surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
         The geometry of the grating boundaries. if None (default), no boundary is defined.
     ruling : float, optional
@@ -19,7 +19,7 @@ class Grating(OpticalElementsWithSurfaceShape):
     """
     def __init__(self,
                  name="Undefined",
-                 surface_shape=SurfaceShape(),
+                 surface_shape=None,
                  boundary_shape=None,
                  ruling=800e3,
                  ):
@@ -65,7 +65,7 @@ class GratingVLS(Grating):
     """
     def __init__(self,
                  name="Undefined",
-                 surface_shape=SurfaceShape(),
+                 surface_shape=None,
                  boundary_shape=None,
                  ruling=800e3,
                  ruling_coeff_linear=0.0,
@@ -109,7 +109,7 @@ class GratingBlaze(GratingVLS):
     name : str, optional
         The name of the optical element.
     surface_shape : instance of SurfaceShape, optional
-        The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
+        The geometry of the optical element surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
         The geometry of the grating boundaries. if None (default), no boundary is defined.
     ruling : float, optional
@@ -134,7 +134,7 @@ class GratingBlaze(GratingVLS):
     """
     def __init__(self,
                  name="Undefined",
-                 surface_shape=SurfaceShape(),
+                 surface_shape=None,
                  boundary_shape=None,
                  ruling=800e3,
                  ruling_coeff_linear=0.0,
@@ -188,7 +188,7 @@ class GratingLamellar(GratingVLS):
     name : str, optional
         The name of the optical element.
     surface_shape : instance of SurfaceShape, optional
-        The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
+        The geometry of the optical element surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
         The geometry of the grating boundaries. if None (default), no boundary is defined.
     ruling : float, optional
@@ -214,7 +214,7 @@ class GratingLamellar(GratingVLS):
 
     def __init__(self,
                  name="Undefined",
-                 surface_shape=SurfaceShape(),
+                 surface_shape=None,
                  boundary_shape=None,
                  ruling=800e3,
                  ruling_coeff_linear=0.0,

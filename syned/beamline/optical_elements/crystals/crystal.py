@@ -35,7 +35,7 @@ class Crystal(OpticalElementsWithSurfaceShape):
     """
     def __init__(self,
                  name="Undefined",
-                 surface_shape=SurfaceShape(), # TODO: this should be None
+                 surface_shape=None,
                  boundary_shape=None,
                  material="Si",
                  diffraction_geometry=DiffractionGeometry.BRAGG,
