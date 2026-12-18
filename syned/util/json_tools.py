@@ -22,7 +22,8 @@ def get_exec_commands_for_package(package):
     """
     Build a string of import statements for all classes defined in a package.
 
-    Walks every submodule of ``package`` with pkgutil and collects classes
+    Walks every submodule of ``package`` with pkgutil (except test and private
+    modules, e.g. ``tests``, ``test_*``, ``_*``) and collects classes
     whose ``__module__`` matches the submodule name (i.e. classes defined
     there, not re-exported ones).  The resulting string can be passed as
     ``exec_commands`` to the json loaders so they can instantiate objects by
@@ -44,6 +45,7 @@ def get_exec_commands_for_package(package):
             path=package.__path__,
             prefix=package.__name__ + '.',
             onerror=lambda x: None):
+        if _is_test_or_private_module(modname): continue
         try:
             module = importlib.import_module(modname)
             names = [name for name, obj in inspect.getmembers(module, inspect.isclass)
@@ -53,6 +55,15 @@ def get_exec_commands_for_package(package):
         except Exception:
             pass
     return "\n".join(lines)
+
+
+def _is_test_or_private_module(modname):
+    """True for modules that must not be imported by the class discovery (tests, private modules):
+    importing them may have side effects (prints, calculations)."""
+    for part in modname.split(".")[1:]:
+        if part.startswith("_") or part in ("test", "tests") or part.startswith("test_"):
+            return True
+    return False
 
 
 def _build_exec_commands(exec_commands, extra_packages):
@@ -158,17 +169,30 @@ def load_from_json_text(text, exec_commands=None, extra_packages=None):
     return load_from_json_dictionary_recurrent(json_tricks.loads(text), exec_commands=cmds)
 
 
+def _decode_value(value, verbose, _ns):
+    """
+    Decode a value read from json: dictionaries with "CLASS_NAME" become objects, lists and dictionaries are
+    decoded recursively, any other value (numbers, strings, None, numpy arrays from json_tricks) is returned as is.
+    """
+    if isinstance(value, dict):
+        if "CLASS_NAME" in value:
+            return load_from_json_dictionary_recurrent(value, verbose=verbose, _ns=_ns)
+        else:
+            return {k: _decode_value(v, verbose, _ns) for k, v in value.items()}
+    elif isinstance(value, list):
+        return [_decode_value(v, verbose, _ns) for v in value]
+    else:
+        return value
+
+
 def load_from_json_dictionary_recurrent(jsn, verbose=False, exec_commands=None, _ns=None):
     """
     Convert a dictionary (obtained from a JSON file) into a syned object.
 
-    This function is called recursively for every nested dict in the JSON
-    tree.  The ``_ns`` namespace dict is created once at the top level and
-    passed down unchanged so that all ``exec`` and ``eval`` calls share the
-    same scope.  This avoids the Python scoping pitfall where names
-    introduced by ``exec(commands)`` inside a function are not visible to a
-    subsequent ``eval()`` call (because ``exec`` writes to the function's
-    local dict while ``eval`` reads from globals by default).
+    This function is called recursively for every nested object in the JSON
+    tree.  The ``_ns`` namespace dict is created once at the top level (where
+    ``exec_commands`` are executed) and passed down unchanged so that all
+    class names are resolved in the same scope.
 
     Parameters
     ----------
@@ -179,66 +203,45 @@ def load_from_json_dictionary_recurrent(jsn, verbose=False, exec_commands=None, 
     exec_commands : str or list of str, optional
         Import statements to execute before deserializing.
     _ns : dict or None
-        Shared namespace for ``exec`` / ``eval``.  Created automatically on
+        Shared namespace with the available classes.  Created automatically on
         the first call; do not pass this from user code.
 
     Returns
     -------
-    instance of SynedObject
+    instance of SynedObject, or None if jsn has no "CLASS_NAME".
     """
     if _ns is None:
         _ns = {}
+        if isinstance(exec_commands, list):
+            for command in exec_commands:
+                if verbose: print(">>>>", command)
+                exec(command, _ns)
+        elif isinstance(exec_commands, str):
+            if verbose: print(">>>>", exec_commands)
+            exec(exec_commands, _ns)
 
-    if isinstance(exec_commands, list):
-        for command in exec_commands:
-            if verbose: print(">>>>", command)
-            exec(command, _ns)
-    elif isinstance(exec_commands, str):
-        if verbose: print(">>>>", exec_commands)
-        exec(exec_commands, _ns)
+    if "CLASS_NAME" not in jsn.keys():
+        return None
 
-    if verbose: print(jsn.keys())
-    if "CLASS_NAME" in jsn.keys():
-        if verbose: print("FOUND CLASS NAME: ", jsn["CLASS_NAME"])
-        if verbose: print(">>>>eval: ", jsn["CLASS_NAME"])
-        try:
-            tmp1 = eval(jsn["CLASS_NAME"] + "()", _ns)
-        except:
-            raise RuntimeError(
-                "Error evaluating: " + jsn["CLASS_NAME"] +
-                "() ** you could use the exec_command keyword to import it at run time **")
+    class_name = jsn["CLASS_NAME"]
+    if verbose: print("FOUND CLASS NAME: ", class_name)
+    cls = _ns.get(class_name, None)
+    if cls is None:
+        raise RuntimeError(
+            "Error evaluating: " + class_name +
+            "() ** you could use the exec_command keyword to import it at run time **")
+    try:
+        obj = cls()
+    except Exception as e:
+        raise RuntimeError("Error creating %s() with default arguments: %s" % (class_name, e))
 
-        if tmp1.keys() is not None:
-            NOT_FOUND = "--------NOT-FOUND--------"
-            for key in tmp1.keys():
-                stored_value = jsn.get(key, NOT_FOUND)
-                if str(stored_value) != NOT_FOUND:
-                    if verbose: print(">>>>processing", key, type(jsn[key]))
-                    if isinstance(jsn[key], dict):
-                        if verbose: print(">>>>>>>>dictionary found, starting recurrency", key, type(jsn[key]))
-                        tmp2 = load_from_json_dictionary_recurrent(
-                            jsn[key], verbose=verbose, exec_commands=exec_commands, _ns=_ns)
-                        if verbose: print(">>>>2", key, type(tmp2))
-                        tmp1.set_value_from_key_name(key, tmp2)
-                    elif isinstance(jsn[key], list):
-                        if verbose: print(">>>>>>>>LIST found, starting recurrency", key, type(jsn[key]))
-                        out_list_of_objects = []
-                        for element in jsn[key]:
-                            if isinstance(element, dict):
-                                if verbose: print(">>>>>>>>LIST element, starting recurrency", key, type(element))
-                                tmp3 = load_from_json_dictionary_recurrent(
-                                    element, verbose=verbose, exec_commands=exec_commands, _ns=_ns)
-                                if verbose: print(">>>>3", type(tmp3))
-                                out_list_of_objects.append(tmp3)
-                            else:
-                                print("***** Failed to load", element)
-                        if verbose: print("list result:", out_list_of_objects)
-                        tmp1.set_value_from_key_name(key, out_list_of_objects)
-                    else:
-                        if verbose: print(">>>>>>> setting value for key:", key, "to:", repr(jsn[key]))
-                        tmp1.set_value_from_key_name(key, jsn[key])
+    if obj.keys() is not None:
+        for key in obj.keys():
+            if key in jsn:
+                if verbose: print(">>>>processing", key, type(jsn[key]))
+                obj.set_value_from_key_name(key, _decode_value(jsn[key], verbose, _ns))
 
-        return tmp1
+    return obj
 
 
 '''if __name__ == "__main__":

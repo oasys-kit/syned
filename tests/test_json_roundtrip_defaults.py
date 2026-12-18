@@ -10,16 +10,10 @@ CLASSES = all_syned_classes()
 # Known failures today (to be fixed in step 2 of the plan). strict=True: the test turns red when fixed,
 # so the marker must then be removed.
 KNOWN_FAILURES = {
-    "CRL":  "list of SurfaceShape (surface_shapes) is not encoded by SynedObject.to_dictionary()",
-    "Lens": "list of SurfaceShape (surface_shapes) is not encoded by SynedObject.to_dictionary()",
-    "DoubleRectangle": "support keys (x_left1...) are not attributes: values lost on reload",
-    "DoubleEllipse":   "support keys (a_axis_min1...) are not attributes: values lost on reload",
-    "DoubleCircle":    "support keys (radius1...) are not attributes: values lost on reload",
 }
 
 # Classes that cannot be built without arguments (abstract-like bases).
 NO_DEFAULT_CONSTRUCTOR = {
-    "OpticalElementsWithSurfaceShape": "__init__ requires 'name'",
 }
 
 
@@ -54,12 +48,6 @@ def _shared_default_attributes(cls):
 
 # Known classes with mutable default arguments (to be fixed in step 2).
 MUTABLE_DEFAULTS = {
-    "Beamline":        "light_source=LightSource()",
-    "BeamlineElement": "optical_element=OpticalElement(), coordinates=ElementCoordinates()",
-    "Grating":         "boundary_shape=BoundaryShape()",
-    "GratingVLS":      "boundary_shape=BoundaryShape()",
-    "GratingBlaze":    "boundary_shape=BoundaryShape()",
-    "GratingLamellar": "boundary_shape=BoundaryShape()",
 }
 
 

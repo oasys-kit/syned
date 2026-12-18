@@ -77,7 +77,7 @@ class OpticalElementsWithSurfaceShape(OpticalElementsWithMultipleShapes):
     boundary_shape : instance of BoundaryShape, optional
         The element shape. The default=None means no shape associated to the optical element.
     """
-    def __init__(self, name, surface_shape=None, boundary_shape=None):
+    def __init__(self, name="Undefined", surface_shape=None, boundary_shape=None):
         super(OpticalElementsWithSurfaceShape, self).__init__(name=name,
                                                               boundary_shape=boundary_shape,
                                                               surface_shapes=[surface_shape])

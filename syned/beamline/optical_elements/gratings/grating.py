@@ -12,7 +12,7 @@ class Grating(OpticalElementsWithSurfaceShape):
     surface_shape : instance of SurfaceShape, optional
         The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
-        The geometry of the slit aperture. if None, it is initialized to BoundaryShape().
+        The geometry of the grating boundaries. if None (default), no boundary is defined.
     ruling : float, optional
         The grating ruling in lines/m.
 
@@ -20,7 +20,7 @@ class Grating(OpticalElementsWithSurfaceShape):
     def __init__(self,
                  name="Undefined",
                  surface_shape=SurfaceShape(),
-                 boundary_shape=BoundaryShape(),
+                 boundary_shape=None,
                  ruling=800e3,
                  ):
         super().__init__(name, surface_shape, boundary_shape)
@@ -46,7 +46,7 @@ class GratingVLS(Grating):
     surface_shape : instance of SurfaceShape, optional
         The geometry of the optical element surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
-        The geometry of the slit aperture. if None, it is initialized to BoundaryShape().
+        The geometry of the grating boundaries. if None (default), no boundary is defined.
     ruling : float, optional
         The grating ruling polinomial coefficient of 0th order [lines/m].
     ruling_coeff_linear : float, optional
@@ -66,7 +66,7 @@ class GratingVLS(Grating):
     def __init__(self,
                  name="Undefined",
                  surface_shape=SurfaceShape(),
-                 boundary_shape=BoundaryShape(),
+                 boundary_shape=None,
                  ruling=800e3,
                  ruling_coeff_linear=0.0,
                  ruling_coeff_quadratic=0.0,
@@ -111,7 +111,7 @@ class GratingBlaze(GratingVLS):
     surface_shape : instance of SurfaceShape, optional
         The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
-        The geometry of the slit aperture. if None, it is initialized to BoundaryShape().
+        The geometry of the grating boundaries. if None (default), no boundary is defined.
     ruling : float, optional
         The grating ruling polinomial coefficient of 0th order [lines/m].
     ruling_coeff_linear : float, optional
@@ -135,7 +135,7 @@ class GratingBlaze(GratingVLS):
     def __init__(self,
                  name="Undefined",
                  surface_shape=SurfaceShape(),
-                 boundary_shape=BoundaryShape(),
+                 boundary_shape=None,
                  ruling=800e3,
                  ruling_coeff_linear=0.0,
                  ruling_coeff_quadratic=0.0,
@@ -190,7 +190,7 @@ class GratingLamellar(GratingVLS):
     surface_shape : instance of SurfaceShape, optional
         The geometry of the crystal surface. if None, it is initialized to SurfaceShape().
     boundary_shape : instance of BoundaryShape, optional
-        The geometry of the slit aperture. if None, it is initialized to BoundaryShape().
+        The geometry of the grating boundaries. if None (default), no boundary is defined.
     ruling : float, optional
         The grating ruling polinomial coefficient of 0th order [lines/m].
     ruling_coeff_linear : float, optional
@@ -215,7 +215,7 @@ class GratingLamellar(GratingVLS):
     def __init__(self,
                  name="Undefined",
                  surface_shape=SurfaceShape(),
-                 boundary_shape=BoundaryShape(),
+                 boundary_shape=None,
                  ruling=800e3,
                  ruling_coeff_linear=0.0,
                  ruling_coeff_quadratic=0.0,

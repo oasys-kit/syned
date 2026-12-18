@@ -2,7 +2,22 @@ import copy
 from collections import OrderedDict
 import pickle
 
+import warnings
+
 import json_tricks # to save numpy arrays
+
+
+def _encode_value(value):
+    """
+    Encodes a value for to_dictionary(): SynedObjects (also inside lists/tuples) are converted to dictionaries,
+    other values are returned unchanged.
+    """
+    if isinstance(value, SynedObject):
+        return value.to_dictionary()
+    elif isinstance(value, (list, tuple)) and any(isinstance(v, (SynedObject, list, tuple)) for v in value):
+        return [_encode_value(v) for v in value]
+    else:
+        return value
 
 # TODO: although basic functionality is implemented, the use of exec should be replace by introspection tools
 class SynedObject(object):
@@ -96,16 +111,15 @@ class SynedObject(object):
         dict_to_save = OrderedDict()
         dict_to_save.update({"CLASS_NAME":self.__class__.__name__})
 
-        try:
-            if self.keys() is not None:
-                for key in self.keys():
-                    tmp1 = eval("self._%s" % (key) )
-                    if isinstance(tmp1,SynedObject):
-                        dict_to_save[key] = tmp1.to_dictionary()
-                    else:
-                        dict_to_save[key] = tmp1
-        except:
-            pass
+        if self.keys() is not None:
+            for key in self.keys():
+                try:
+                    value = getattr(self, "_" + key)
+                except AttributeError:
+                    warnings.warn("%s.to_dictionary(): key '%s' is not an attribute, not saved." %
+                                  (self.__class__.__name__, key), stacklevel=2)
+                    continue
+                dict_to_save[key] = _encode_value(value)
 
         return dict_to_save
 

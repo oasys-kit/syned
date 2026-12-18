@@ -13,12 +13,14 @@ class BeamlineElement(SynedObject):
 
     Parameters
     ----------
-    optical_element : instance of OpticalElement
-    coordinates : instance of ElementCoordinates
+    optical_element : instance of OpticalElement, optional
+        if None, it is initialized to OpticalElement().
+    coordinates : instance of ElementCoordinates, optional
+        if None, it is initialized to ElementCoordinates().
     """
-    def __init__(self, optical_element=OpticalElement(), coordinates=ElementCoordinates()):
-        self._optical_element = optical_element
-        self._coordinates = coordinates
+    def __init__(self, optical_element=None, coordinates=None):
+        self._optical_element = OpticalElement() if optical_element is None else optical_element
+        self._coordinates = ElementCoordinates() if coordinates is None else coordinates
         # support text containg name of variable, help text and unit. Will be stored in self._support_dictionary
         self._set_support_text([
                     ("optical_element",       "Optical Element",      ""),

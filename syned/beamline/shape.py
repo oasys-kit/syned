@@ -1760,6 +1760,14 @@ class NumericalMesh(SurfaceShape):
         self._zz = zz
         self._surface_data_file=surface_data_file
 
+        # support text containg name of variable, help text and unit. Will be stored in self._support_dictionary
+        self._set_support_text([
+                    ("xx",                "x coordinates (1D array)",       "m"),
+                    ("yy",                "y coordinates (1D array)",       "m"),
+                    ("zz",                "heights z[x, y] (2D array)",     "m"),
+                    ("surface_data_file", "file name with the surface data", ""),
+            ] )
+
     def has_surface_data(self):
         """
         Returns True is data is loaded.
@@ -2383,7 +2391,7 @@ class MultiplePatch(BoundaryShape):
             boundaries_list.extend(list(self._patch_list[i].get_boundaries()))
         return tuple(boundaries_list)
 
-    def append_patch(self,patch=BoundaryShape()):
+    def append_patch(self,patch=None):
         """
         Append a patch.
 
@@ -2392,7 +2400,7 @@ class MultiplePatch(BoundaryShape):
         patch : instance of Rectangle, Circle, etc.
 
         """
-        self._patch_list.append(patch)
+        self._patch_list.append(BoundaryShape() if patch is None else patch)
 
     def append_rectangle(self,x_left=-0.010,x_right=0.010,y_bottom=-0.020,y_top=0.020):
         """
@@ -2537,17 +2545,7 @@ class DoubleRectangle(MultiplePatch):
         self.append_patch(Rectangle(x_left=x_left1, x_right=x_right1, y_bottom=y_bottom1, y_top=y_top1))
         self.append_patch(Rectangle(x_left=x_left2, x_right=x_right2, y_bottom=y_bottom2, y_top=y_top2))
 
-        # support text containg name of variable, help text and unit. Will be stored in self._support_dictionary
-        self._set_support_text([
-                    ("x_left1"          , "x (width) minimum (signed)   ", "m" ),
-                    ("x_right1"         , "x (width) maximum (signed)   ", "m" ),
-                    ("y_bottom1"        , "y (length) minimum (signed)  ", "m" ),
-                    ("y_top1"           , "y (length) maximum (signed)  ", "m" ),
-                    ("x_left2"          , "x (width) minimum (signed)   ", "m" ),
-                    ("x_right2"         , "x (width) maximum (signed)   ", "m" ),
-                    ("y_bottom2"        , "y (length) minimum (signed)  ", "m" ),
-                    ("y_top2"           , "y (length) maximum (signed)  ", "m" ),
-            ] )
+        # the keys are inherited from MultiplePatch (patch_list): the parameters above are stored in the patches
 
     def set_boundaries(self,x_left1=-0.010, x_right1=0.0, y_bottom1=-0.020, y_top1=0.0,
                         x_left2=-0.010, x_right2=0.010, y_bottom2=-0.001, y_top2=0.020):
@@ -2585,16 +2583,7 @@ class DoubleEllipse(MultiplePatch):
         self.reset()
         self.append_patch(Ellipse(a_axis_min1, a_axis_max1, b_axis_min1, b_axis_max1))
         self.append_patch(Ellipse(a_axis_min2, a_axis_max2, b_axis_min2, b_axis_max2))
-        self._set_support_text([
-                    ("a_axis_min1"         , "x (width) axis starts (signed)  ", "m" ),
-                    ("a_axis_max1"         , "x (width) axis ends (signed)    ", "m" ),
-                    ("b_axis_min1"         , "y (length) axis starts (signed) ", "m" ),
-                    ("b_axis_max1"         , "y (length) axis ends (signed)   ", "m" ),
-                    ("a_axis_min2"         , "x (width) axis starts (signed)  ", "m" ),
-                    ("a_axis_max2"         , "x (width) axis ends (signed)    ", "m" ),
-                    ("b_axis_min2"         , "y (length) axis starts (signed) ", "m" ),
-                    ("b_axis_max2"         , "y (length) axis ends (signed)   ", "m" ),
-            ] )
+        # the keys are inherited from MultiplePatch (patch_list): the parameters above are stored in the patches
     def set_boundaries(self,a_axis_min1=-0.010, a_axis_max1=0.0,   b_axis_min1=-0.020, b_axis_max1=0.0,
                             a_axis_min2=-0.010, a_axis_max2=0.010, b_axis_min2=-0.001, b_axis_max2=0.020):
         """
@@ -2649,15 +2638,7 @@ class DoubleCircle(MultiplePatch):
         self.reset()
         self.append_patch(Circle(radius1,x_center1,y_center1))
         self.append_patch(Circle(radius2,x_center2,y_center2))
-        # support text containg name of variable, help text and unit. Will be stored in self._support_dictionary
-        self._set_support_text([
-                    ("radius1"              , "radius  ", "m" ),
-                    ("x_center1"            , "x center (signed)    ", "m" ),
-                    ("y_center1"            , "y center (signed)    ", "m" ),
-                    ("radius2"              , "radius  ", "m" ),
-                    ("x_center2"            , "x center (signed)    ", "m" ),
-                    ("y_center2"            , "y center (signed)    ", "m" ),
-            ] )
+        # the keys are inherited from MultiplePatch (patch_list): the parameters above are stored in the patches
     def set_boundaries(self,radius1=50e-6,x_center1=0.0,y_center1=0.0,
                             radius2=50e-6,x_center2=100e-6,y_center2=100e-6):
         """

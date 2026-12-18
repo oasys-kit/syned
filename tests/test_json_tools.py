@@ -84,9 +84,16 @@ def test_extra_packages(tmp_path, monkeypatch):
         "    def __init__(self, a=1):\n"
         "        self._a = a\n"
         "        self._set_support_text([('a', 'a', '')])\n")
+    (pkg / "tests").mkdir()
+    (pkg / "tests" / "__init__.py").write_text("")
+    (pkg / "tests" / "test_side_effect.py").write_text("raise RuntimeError('test module must not be imported')\n"
+                                                       "class ShouldNotBeFound: pass\n")
+    (pkg / "_private.py").write_text("class PrivateClass: pass\n")
     monkeypatch.syspath_prepend(str(tmp_path))
     import fake_syned_ext
     from fake_syned_ext.elements import FakeElement
+    cmds = get_exec_commands_for_package(fake_syned_ext)
+    assert "FakeElement" in cmds and "ShouldNotBeFound" not in cmds and "PrivateClass" not in cmds
     text = FakeElement(a=7).to_json()
     obj = load_from_json_text(text, extra_packages=[fake_syned_ext])
     assert type(obj).__name__ == "FakeElement" and obj.get_value_from_key_name("a") == 7
@@ -95,3 +102,21 @@ def test_extra_packages(tmp_path, monkeypatch):
     file_name.write_text(text)
     obj = json_tools.load_from_json_file(str(file_name), extra_packages=[fake_syned_ext])
     assert obj.get_value_from_key_name("a") == 7
+
+
+class ExternalWithLists(SynedObject):
+    def __init__(self, numbers=None, nested=None, mixed=None, mapping=None):
+        self._numbers = numbers
+        self._nested = nested
+        self._mixed = mixed
+        self._mapping = mapping
+        self._set_support_text([("numbers", "", ""), ("nested", "", ""), ("mixed", "", ""), ("mapping", "", "")])
+
+
+def test_lists_of_plain_values():
+    from conftest import assert_same_value
+    obj = ExternalWithLists(numbers=[1.0, 2.5, 3.0], nested=[[1, 2], [3, [4, 5]]],
+                            mixed=[Rectangle(-1.0, 1.0, -2.0, 2.0), 7.0, "text", None, [Rectangle()]],
+                            mapping={"a": 1, "b": [1, 2]})
+    obj2 = load_from_json_text(obj.to_json(), exec_commands="from %s import ExternalWithLists" % __name__)
+    assert_same_value(obj, obj2)

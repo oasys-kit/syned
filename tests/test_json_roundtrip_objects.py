@@ -29,9 +29,7 @@ from syned.beamline.optical_elements.ideal_elements.screen import Screen
 from syned.beamline.optical_elements.ideal_elements.ideal_lens import IdealLens
 from syned.beamline.optical_elements.ideal_elements.ideal_fzp import IdealFZP
 
-LIST_NOT_ENCODED = "list of SynedObjects not encoded by SynedObject.to_dictionary()"
 DOUBLE_PATCH = "support keys are not attributes: values lost on reload"
-NO_KEYS = "NumericalMesh declares no support keys: xx, yy, zz, surface_data_file are not saved"
 
 def xfail(obj, reason):
     return pytest.param(obj, marks=pytest.mark.xfail(reason=reason, strict=True))
@@ -70,11 +68,10 @@ BOUNDARY_SHAPES = {
     "DoubleEllipse":   DoubleEllipse(-1.0, 0.0, -2.0, 0.0, 0.1, 1.0, 0.2, 2.0),
     "DoubleCircle":    DoubleCircle(1.0, 0.1, 0.2, 2.0, 0.3, 0.4),
 }
-BOUNDARY_FAILURES = {"DoubleRectangle", "DoubleEllipse", "DoubleCircle"}
+BOUNDARY_FAILURES = set()
 
 
-@pytest.mark.parametrize("shape", [xfail(v, NO_KEYS) if k == "NumericalMesh" else v
-                                   for k, v in SURFACE_SHAPES.items()], ids=list(SURFACE_SHAPES))
+@pytest.mark.parametrize("shape", list(SURFACE_SHAPES.values()), ids=list(SURFACE_SHAPES))
 def test_surface_shape(shape):
     assert_json_roundtrip(shape)
 
@@ -88,8 +85,7 @@ def test_boundary_shape(shape):
 #
 # optical elements: every surface shape in a mirror, every boundary in a slit
 #
-@pytest.mark.parametrize("name", [pytest.param(k, marks=pytest.mark.xfail(reason=NO_KEYS, strict=True))
-                                  if k == "NumericalMesh" else k for k in SURFACE_SHAPES])
+@pytest.mark.parametrize("name", list(SURFACE_SHAPES))
 def test_mirror_with_surface_shape(name):
     assert_json_roundtrip(Mirror(name="M1", surface_shape=SURFACE_SHAPES[name],
                                  boundary_shape=BOUNDARY_SHAPES["Rectangle"], coating="Rh", coating_thickness=5e-8))
@@ -138,7 +134,7 @@ OPTICAL_ELEMENTS = {
                                                  FilterWithDensity("b", "Cu", 2e-5, 8.96)], selection=1),
                        FilterBlock(filters_list=[FilterWithDensity("c", "C", 5e-4, 3.51)], selection=None)]),
 }
-OE_FAILURES = {"Lens": LIST_NOT_ENCODED, "CRL": LIST_NOT_ENCODED}
+OE_FAILURES = {}
 
 
 @pytest.mark.parametrize("oe", [xfail(v, OE_FAILURES[k]) if k in OE_FAILURES else v

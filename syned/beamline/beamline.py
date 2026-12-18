@@ -15,13 +15,13 @@ class Beamline(SynedObject):
 
     Parameters
     ----------
-    light_source : instance of LightSource
-        The light source
+    light_source : instance of LightSource, optional
+        The light source. if None, it is initialized to LightSource().
     beamline_elements_list : list
         The beamline elements (each one an instance of BeamlineElement).
     """
-    def __init__(self, light_source=LightSource(), beamline_elements_list=None):
-        self._light_source = light_source
+    def __init__(self, light_source=None, beamline_elements_list=None):
+        self._light_source = LightSource() if light_source is None else light_source
         if beamline_elements_list is None:
             self._beamline_elements_list = []
         else:
@@ -77,7 +77,7 @@ class Beamline(SynedObject):
         """
         return self._beamline_elements_list
 
-    def set_light_source(self, light_source=LightSource()):
+    def set_light_source(self, light_source=None):
         """
         Sets a light source.
 
@@ -86,6 +86,7 @@ class Beamline(SynedObject):
         light_source : instance of LightSource
 
         """
+        if light_source is None: light_source = LightSource()
         if not (isinstance(light_source,LightSource) or isinstance(light_source,EmptyLightSource)):
             raise Exception("Input class must be of type: "+LightSource.__name__+" or "+EmptyLightSource.__name__)
         else:

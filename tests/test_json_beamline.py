@@ -96,17 +96,12 @@ def test_beamline_json_to_file(tmp_path):
     assert_same_value(beamline, load_from_json_file(file_name))
 
 
-MUTABLE_DEFAULT = "mutable default argument in __init__: instances share the same default object"
-
-
-@pytest.mark.xfail(reason=MUTABLE_DEFAULT, strict=True)
 def test_beamline_does_not_share_default_light_source():
     # Beamline(light_source=LightSource()) is a mutable default argument
     b1, b2 = Beamline(), Beamline()
     assert b1.get_light_source() is not b2.get_light_source()
 
 
-@pytest.mark.xfail(reason=MUTABLE_DEFAULT, strict=True)
 def test_beamline_element_does_not_share_defaults():
     # BeamlineElement(optical_element=OpticalElement(), coordinates=ElementCoordinates()) are mutable defaults
     e1, e2 = BeamlineElement(), BeamlineElement()
