@@ -5,3 +5,6 @@ __pycache__/
 /syned.egg-info/
 /syned/version.py
 /.idea/
+
+# files written by the examples
+/examples/tmp*.json

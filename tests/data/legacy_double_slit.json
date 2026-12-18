@@ -1,0 +1,67 @@
+{
+    "CLASS_NAME": "Beamline",
+    "light_source": {
+        "CLASS_NAME": "LightSource",
+        "name": "test_source",
+        "electron_beam": {
+            "CLASS_NAME": "ElectronBeam",
+            "energy_in_GeV": 6.0,
+            "energy_spread": 0.0,
+            "current": 0.2,
+            "number_of_bunches": 1,
+            "moment_xx": 0.0,
+            "moment_xxp": 0.0,
+            "moment_xpxp": 0.0,
+            "moment_yy": 0.0,
+            "moment_yyp": 0.0,
+            "moment_ypyp": 0.0,
+            "dispersion_x": 0.0,
+            "dispersion_y": 0.0,
+            "dispersionp_x": 0.0,
+            "dispersionp_y": 0.0
+        },
+        "magnetic_structure": {
+            "CLASS_NAME": "Undulator",
+            "K_vertical": 0.0,
+            "K_horizontal": 0.0,
+            "period_length": 0.0,
+            "number_of_periods": 1.0
+        }
+    },
+    "beamline_elements_list": [
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Slit",
+                "name": "slit1",
+                "boundary_shape": {
+                    "CLASS_NAME": "MultiplePatch",
+                    "patch_list": [
+                        {
+                            "CLASS_NAME": "Rectangle",
+                            "x_left": -0.02,
+                            "x_right": -0.01,
+                            "y_bottom": -0.001,
+                            "y_top": 0.001
+                        },
+                        {
+                            "CLASS_NAME": "Rectangle",
+                            "x_left": 0.01,
+                            "x_right": 0.02,
+                            "y_bottom": -0.001,
+                            "y_top": 0.001
+                        }
+                    ]
+                }
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 10.0,
+                "q": 3.0,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        }
+    ]
+}

@@ -74,3 +74,8 @@ packages = [
     "syned.util",
     "syned.widget",
 ]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "network: test needs internet access (skipped if offline)",
+]

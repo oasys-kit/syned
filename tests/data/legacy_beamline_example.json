@@ -1,0 +1,239 @@
+{
+    "CLASS_NAME": "Beamline",
+    "light_source": {
+        "CLASS_NAME": "LightSource",
+        "name": "test",
+        "electron_beam": {
+            "CLASS_NAME": "ElectronBeam",
+            "energy_in_GeV": 6.0,
+            "energy_spread": 0.0,
+            "current": 0.2,
+            "number_of_bunches": 1,
+            "moment_xx": 0.0,
+            "moment_xxp": 0.0,
+            "moment_xpxp": 0.0,
+            "moment_yy": 0.0,
+            "moment_yyp": 0.0,
+            "moment_ypyp": 0.0,
+            "dispersion_x": 0.0,
+            "dispersion_y": 0.0,
+            "dispersionp_x": 0.0,
+            "dispersionp_y": 0.0
+        },
+        "magnetic_structure": {
+            "CLASS_NAME": "Undulator",
+            "K_vertical": 0.0,
+            "K_horizontal": 33,
+            "period_length": 0.0,
+            "number_of_periods": 1.0
+        }
+    },
+    "beamline_elements_list": [
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Screen",
+                "name": "screen1",
+                "boundary_shape": null
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 0.0,
+                "q": 0.0,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "IdealLens",
+                "name": "lens1",
+                "boundary_shape": null,
+                "focal_x": 3.0,
+                "focal_y": 1.0
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 1.1,
+                "q": 1.2,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Filter",
+                "material": "H2O",
+                "thickness": 3e-06
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 2.2,
+                "q": 2.4,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Slit",
+                "name": "slit1",
+                "boundary_shape": {
+                    "CLASS_NAME": "Rectangle",
+                    "x_left": -0.0005,
+                    "x_right": 0.0005,
+                    "y_bottom": -0.002,
+                    "y_top": 0.002
+                }
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 3.3000000000000003,
+                "q": 3.5999999999999996,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Slit",
+                "name": "slit2",
+                "boundary_shape": {
+                    "CLASS_NAME": "Circle",
+                    "radius": 0.0003,
+                    "x_center": 0.0,
+                    "y_center": 0.0
+                }
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 4.4,
+                "q": 4.8,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "BeamStopper",
+                "name": "stopper1",
+                "boundary_shape": {
+                    "CLASS_NAME": "Rectangle",
+                    "x_left": -0.0005,
+                    "x_right": 0.0005,
+                    "y_bottom": -0.002,
+                    "y_top": 0.002
+                }
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 5.5,
+                "q": 6.0,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "BeamStopper",
+                "name": "stopper2",
+                "boundary_shape": {
+                    "CLASS_NAME": "Ellipse",
+                    "a_axis_min": -0.00015,
+                    "a_axis_max": 0.00015,
+                    "b_axis_min": -0.00015,
+                    "b_axis_max": 0.00015
+                }
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 6.6000000000000005,
+                "q": 7.199999999999999,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Mirror",
+                "name": "mirror1",
+                "surface_shape": {
+                    "CLASS_NAME": "SurfaceShape"
+                },
+                "boundary_shape": null,
+                "coating": null,
+                "coating_thickness": null
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 7.700000000000001,
+                "q": 8.4,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Crystal",
+                "name": "crystal1",
+                "surface_shape": {
+                    "CLASS_NAME": "SurfaceShape"
+                },
+                "boundary_shape": null,
+                "material": "Si",
+                "diffraction_geometry": 0,
+                "miller_index_h": 1,
+                "miller_index_k": 1,
+                "miller_index_l": 1,
+                "asymmetry_angle": 0.0,
+                "thickness": 0.0
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 8.8,
+                "q": 9.6,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        },
+        {
+            "CLASS_NAME": "BeamlineElement",
+            "optical_element": {
+                "CLASS_NAME": "Grating",
+                "name": "grating1",
+                "surface_shape": {
+                    "CLASS_NAME": "SurfaceShape"
+                },
+                "boundary_shape": {
+                    "CLASS_NAME": "BoundaryShape"
+                },
+                "ruling": 800000.0
+            },
+            "coordinates": {
+                "CLASS_NAME": "ElementCoordinates",
+                "p": 9.9,
+                "q": 10.799999999999999,
+                "angle_radial": 0.0,
+                "angle_radial_out": null,
+                "angle_azimuthal": 0.0
+            }
+        }
+    ]
+}
