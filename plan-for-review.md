@@ -43,7 +43,9 @@
 - [x] `docs/json_format.rst` (linked from index): structure, reading rules, compatibility, how to extend.
 - Findings for shadow4 (master): see section 5.
 
-## 4. OASYS2-SYNED: "Load SYNED beamline from JSON file..." -- DONE (branch syned-ai, not committed): 47 passed
+## 4. OASYS2-SYNED: "Load SYNED beamline from JSON file..." -- DONE (branch syned-ai, commits 53b9db8, 534b084): 62 passed
+- [x] Realistic widget defaults (fields that must be > 0 no longer start at 0); energy spread 0 accepted;
+      test: every widget can send data with its default values.
 - [x] Menu "Syned" (entry point `oasys2.menus`): "Load SYNED beamline from JSON file..." and "...from JSON URL...".
       Accepts a Beamline, LightSource or BeamlineElement; new widgets go in a row below the existing ones.
 - [x] Populate code lives in the widgets: `populate_from_syned()` in the base widgets (widgets/gui) fills name,
@@ -69,6 +71,12 @@
       str and not saved; coating_flag/grating_kind/ruling_type (OWGrating) and coating_flag (OWMirror) now Settings.
 - Not done / open:
   - Reverse action "Save canvas as SYNED JSON".
+  - Menu order: OASYS builds add-on menus in package discovery order (Shadow4 before Syned). In oasys2
+    `canvas/config.py`, sort menus by an optional `PRIORITY` in each add-on menu package; set e.g. `PRIORITY = 1`
+    in `orangecontrib/syned/menu/__init__.py` so "Syned" comes before "Shadow4"; add-ons without it keep today's order.
+  - Several beamlines in one json file: standard = top-level json list (syned loads a list of objects, helper
+    writes one); also accept, on read only with a warning, objects appended one after another ({...}{...}).
+    OASYS2-SYNED: one canvas row per beamline. Example: ~/Oasys2/tmp1.json (two appended Beamline objects).
   - Not represented by widgets: Lens, CRL, Multilayer, Interface, ...; Conic/NumericalMesh surfaces; MultiplePatch
     and Double* boundaries; Ellipsoid p_focus, Paraboloid pole_to_focus/at_infinity; angle_radial_out.
   - syned: GratingLamellar has no ruling_coeff_quartic (GratingVLS and GratingBlaze have it).
