@@ -48,12 +48,6 @@ SETUP_CELL = """\
 %matplotlib inline
 import matplotlib
 matplotlib.rcParams['figure.dpi'] = 100
-
-try:
-    import srxraylib.plot.gol as _gol
-    _gol.set_qt = lambda: None
-except Exception:
-    pass
 """
 
 # Temporary directory holding the custom kernel spec; cleaned up on exit.

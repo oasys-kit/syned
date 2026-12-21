@@ -2767,8 +2767,7 @@ if __name__=="__main__":
         print(poly.info())
         print("vertices: ", poly.get_number_of_vertices())
         if False:
-            from srxraylib.plot.gol import plot,set_qt
-            set_qt()
+            from srxraylib.plot.gol import plot
             plot(x,y)
         print(poly.get_polygon())
         print("inside? : ", poly.check_inside([0.5,0],[0.5,5]))
