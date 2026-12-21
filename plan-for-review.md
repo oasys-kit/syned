@@ -54,7 +54,7 @@
       `syned_classes()`. Both raise NotImplementedError in the base widgets.
 - [x] Discovery: each add-on lists its widget folders in `config_from_json` (package `__init__.py`, found via the
       existing `oasys2.addons` entry points); only those modules are imported (0.4 s). Import errors and widgets
-      without `syned_classes()` are reported. `util/json_to_canvas.py` is generic (discovery, build, links, report).
+      without `syned_classes()` are reported. The loader (now in syned-gui-2, `syned_gui.json_loading`) is generic (discovery, build, links, report).
 - [x] After populating, each widget rebuilds its SYNED object, compared with the file: differences reported.
 - [x] Mapped: BM/Undulator/Wiggler sources (+ electron beam), Mirror, Crystal, Grating/VLS/Lamellar/Blaze, Filter,
       Slit, BeamStopper, Screen, IdealLens; all surface shapes of the widget; Rectangle/Ellipse/Circle boundaries.
