@@ -82,16 +82,12 @@
   - syned: GratingLamellar has no ruling_coeff_quartic (GratingVLS and GratingBlaze have it).
   - OWOpticalElementWithBoundaryShape "Circle" builds an Ellipse whose full axes equal the "radius" (a diameter).
 
-## 5. Future: shadow4 (master) items found while testing syned (not done)
-- [ ] SourceGeometrical declares keys "f_color " and "f_foher " with a trailing space: never saved to json
-      (syned now warns "missing attribute"). Fix the key names (keep reading the old ones).
-- [ ] Reloaded S4SphereMirror has the right radius but traces differently (1900/2000 good rays vs 2000/2000):
-      cls() + keys does not rebuild the internal (curved) surface. Override `from_json_dictionary` in shadow4
-      elements (mirrors, gratings, crystals, multilayers, lenses...) to call the constructor with the json values.
-- [ ] Add a shadow4 test: for each element, build -> json -> reload -> trace, compare beams (not only json text).
-- [ ] Behaviour change from syned step 2: base S4Mirror/S4Crystal/S4Grating/S4Multilayer created with
-      surface_shape=None now get an empty SurfaceShape() (was None). info() now works; json of a default
-      base element has {"CLASS_NAME": "SurfaceShape", ...} instead of null. Check nothing tests `is None`.
-- [ ] shadow4 json files now carry CLASS_MODULE / SYNED_JSON_VERSION: reload without extra_packages
-      when shadow4 is imported (verified on an S4Beamline).
-- Note: shadow4 branch `syned-ai` is obsolete; start from master.
+## 5. shadow4 items found while testing syned -- DONE in shadow4 (branch syned-ai, see shadow4/plan-for-review.md)
+- [x] SourceGeometrical keys "f_color " / "f_foher " (trailing space): fixed, now saved (shadow4 9d94331).
+- [x] Reloaded curved elements traced differently: shadow4 saves the constructor arguments ("s4_arguments") and
+      rebuilds with the constructor (S4JsonArguments, shadow4/tools/s4_json.py).
+- [x] shadow4 test build -> json -> reload -> trace for every element and source (tests/test_json_round_trip.py).
+- [x] surface_shape=None of the base S4Mirror/S4Crystal/S4Grating/S4Multilayer: now an empty SurfaceShape();
+      checked uses in shadow4, its tests pass (312).
+- [x] CLASS_MODULE / SYNED_JSON_VERSION: shadow4 files reload without extra_packages once shadow4 is imported.
+- Note: the first shadow4 syned-ai prototype is kept as `syned-ai-old`; the work restarted from master.
