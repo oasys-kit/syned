@@ -114,3 +114,27 @@ rebuild the object:
             return cls(radius=decode(dictionary["radius"]))
 
 ``decode(value)`` converts the nested json values (objects, lists, dictionaries) into python objects.
+
+Converting to plain syned (downgrade)
+-------------------------------------
+
+A file written by a package built on syned (wofryimpl, shadow4...) can only be read where that package is
+installed. ``syned.util.downgrade`` converts it into plain syned objects, readable by any syned-based program:
+
+.. code-block:: python
+
+    from syned.util.downgrade import downgrade
+
+    syned_beamline, report = downgrade(wofry_beamline)   # report: list of what was converted or dropped
+
+or, from the command line (``--import`` names the packages needed to read the file)::
+
+    python -m syned.util.downgrade wofry_beamline.json syned_beamline.json --import wofryimpl
+
+Each object becomes the first syned class of its class hierarchy (e.g. ``WOSlit1D`` becomes ``Slit``) and
+keeps only the keys of that class; an object whose only syned ancestor is the generic ``OpticalElement``
+becomes a ``Screen`` with the same name. An optical element can define ``to_syned_coordinates(coordinates)``
+when its package stores the element distances elsewhere (e.g. wofry 1D mirrors propagate p and q themselves).
+
+The opposite conversion (plain syned to a package, e.g. ``wofryimpl.upgrade``) belongs to each package,
+because it needs choices that syned does not describe (1D or 2D, wavefront settings, propagators...).
