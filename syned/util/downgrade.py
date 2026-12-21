@@ -11,6 +11,13 @@ An optical element can define to_syned_coordinates(coordinates) to give the syne
 beamline element, when the package stores the distances elsewhere (e.g. wofry 1D mirrors propagate p and q
 themselves and sit at p = q = 0 in the beamline).
 
+An object can define to_syned_object() to give its syned equivalent itself, when it is not the first syned
+class in its hierarchy (e.g. a shadow4 screen is a Slit, a BeamStopper, a Filter or a Screen depending on its
+flags).
+
+The extra entries that a beamline element writes in its json dictionary (e.g. the movements of shadow4) are
+dropped and listed in the report.
+
 Command line (the packages of the file must be imported, with --import):
 
     python -m syned.util.downgrade in.json out.json --import wofryimpl
@@ -19,7 +26,7 @@ import argparse
 import importlib
 import sys
 
-from syned.syned_object import SynedObject
+from syned.syned_object import SynedObject, JSON_RESERVED_KEYS
 from syned.beamline.beamline_element import BeamlineElement
 from syned.beamline.optical_element import OpticalElement
 from syned.beamline.optical_elements.ideal_elements.screen import Screen
@@ -55,8 +62,20 @@ def _downgrade_object(obj, report):
         coordinates = obj.get_coordinates()
         if hasattr(optical_element, "to_syned_coordinates"):
             coordinates = optical_element.to_syned_coordinates(coordinates)
+        if type(obj) is not BeamlineElement:
+            extra = [key for key, value in obj.to_dictionary().items()
+                     if key not in JSON_RESERVED_KEYS and key not in BeamlineElement().keys() and value is not None]
+            if extra:
+                report.append("%s of %s: not kept: %s" % (type(obj).__name__, _describe(optical_element), ", ".join(extra)))
         return BeamlineElement(optical_element=_downgrade_value(optical_element, report),
                                coordinates=_downgrade_value(coordinates, report))
+
+    if hasattr(obj, "to_syned_object"):
+        new = obj.to_syned_object()
+        if syned_class_of(new) is not type(new):
+            raise TypeError("%s.to_syned_object() must return a syned object" % type(obj).__name__)
+        report.append("%s -> %s" % (_describe(obj), type(new).__name__))
+        return _downgrade_value(new, report)
 
     if syned_class is OpticalElement and type(obj) is not OpticalElement:
         report.append("%s: no syned equivalent, replaced by a Screen" % _describe(obj))

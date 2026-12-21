@@ -135,6 +135,10 @@ Each object becomes the first syned class of its class hierarchy (e.g. ``WOSlit1
 keeps only the keys of that class; an object whose only syned ancestor is the generic ``OpticalElement``
 becomes a ``Screen`` with the same name. An optical element can define ``to_syned_coordinates(coordinates)``
 when its package stores the element distances elsewhere (e.g. wofry 1D mirrors propagate p and q themselves).
+An object can define ``to_syned_object()`` to give its syned equivalent itself, when it is not the first syned
+class of its hierarchy (e.g. a shadow4 screen is a ``Screen``, ``Slit``, ``BeamStopper`` or ``Filter`` depending
+on its flags). The extra entries that a beamline element writes in its json dictionary (e.g. the shadow4
+movements) are dropped and listed in the report.
 
-The opposite conversion (plain syned to a package, e.g. ``wofryimpl.upgrade``) belongs to each package,
+The opposite conversion (plain syned to a package, e.g. ``wofryimpl.upgrade``, ``shadow4.tools.json_upgrade``) belongs to each package,
 because it needs choices that syned does not describe (1D or 2D, wavefront settings, propagators...).
